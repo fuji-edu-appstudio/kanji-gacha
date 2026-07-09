@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>漢字100点チャレンジ</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f2a37;
+      --muted: #5f6b7a;
+      --line: #d7dee8;
+      --paper: #ffffff;
+      --soft: #f5f8fc;
+      --soft-green: #eef8f1;
+      --green: #2f8f5b;
+      --green-dark: #1f6f45;
+      --blue: #3269b1;
+      --blue-soft: #eaf2ff;
+      --gold: #d59b2d;
+      --gold-soft: #fff6dc;
+      --danger-soft: #fff2ea;
+      --shadow: 0 16px 34px rgba(31, 42, 55, .08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, system-ui, sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1540px, calc(100vw - 28px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 20px 0 28px;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .sub-title {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.35vw, 1.2rem);
+      line-height: 1.5;
+      font-weight: 800;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .button {
+      min-height: 50px;
+      padding: 0 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(31, 42, 55, .06);
+      transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(31, 42, 55, .1);
+    }
+
+    .button:active {
+      transform: translateY(1px);
+    }
+
+    .button:focus-visible {
+      outline: 4px solid rgba(50, 105, 177, .22);
+      outline-offset: 2px;
+    }
+
+    .primary {
+      min-height: 62px;
+      padding: 0 28px;
+      border-color: transparent;
+      background: var(--green);
+      color: #fff;
+      font-size: clamp(1.18rem, 1.8vw, 1.45rem);
+    }
+
+    .secondary {
+      min-height: 62px;
+      padding: 0 28px;
+      border-color: #cfd8e5;
+      background: #fff;
+      color: var(--blue);
+      font-size: clamp(1.18rem, 1.8vw, 1.45rem);
+    }
+
+    .again {
+      min-height: 62px;
+      padding: 0 28px;
+      border-color: #efd7b0;
+      background: var(--gold-soft);
+      color: #684900;
+      font-size: clamp(1.18rem, 1.8vw, 1.45rem);
+    }
+
+    .button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .save-pill {
+      justify-self: end;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: var(--soft-green);
+      color: var(--green-dark);
+      border: 1px solid #cfe8d6;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .progress-area {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--soft);
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-weight: 900;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      height: 18px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e3e9f2;
+      border: 1px solid #d5dde8;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), #7bbf4d, var(--gold));
+      transition: width .25s ease;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 82px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      display: grid;
+      align-content: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: .92rem;
+      font-weight: 900;
+    }
+
+    .stat-value {
+      font-size: clamp(1.45rem, 2.5vw, 2.25rem);
+      line-height: 1;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .practice,
+    .side-panel,
+    .pass-screen {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .practice {
+      min-height: min(660px, calc(100vh - 230px));
+      padding: clamp(18px, 3vw, 34px);
+      display: grid;
+      gap: 22px;
+      align-content: start;
+    }
+
+    .phase-line {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 900;
+      border: 1px solid #cfe0f8;
+    }
+
+    .badge.review {
+      background: var(--gold-soft);
+      color: #684900;
+      border-color: #efd7b0;
+    }
+
+    .question-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.35vw, 1.25rem);
+      font-weight: 900;
+    }
+
+    .question {
+      margin: 0;
+      padding: clamp(18px, 3vw, 30px);
+      border: 1px solid #dfe6ef;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #fff, #f8fbff);
+      font-size: clamp(2rem, 4.3vw, 4.6rem);
+      line-height: 1.22;
+      letter-spacing: 0;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .note {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+      line-height: 1.6;
+      font-weight: 800;
+    }
+
+    .answer-box {
+      display: none;
+      padding: clamp(16px, 2vw, 24px);
+      border: 1px solid #bddbc8;
+      border-radius: var(--radius);
+      background: var(--soft-green);
+    }
+
+    .answer-box.show {
+      display: grid;
+      gap: 10px;
+    }
+
+    .answer-title {
+      margin: 0;
+      color: var(--green-dark);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .answer-main {
+      margin: 0;
+      color: #174d31;
+      font-size: clamp(4rem, 9vw, 9rem);
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .example-sentence {
+      margin: 12px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #dfe6ef;
+      border-radius: var(--radius);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: clamp(1.05rem, 1.45vw, 1.32rem);
+      line-height: 1.55;
+      font-weight: 900;
+    }
+
+    .check-message {
+      margin: 0;
+      color: var(--green-dark);
+      font-size: clamp(1.08rem, 1.5vw, 1.35rem);
+      line-height: 1.55;
+      font-weight: 900;
+    }
+
+    .answer-detail {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-item {
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(47, 143, 91, .17);
+    }
+
+    .detail-label {
+      display: block;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 900;
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+      line-height: 1.45;
+      font-weight: 900;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .controls .primary,
+    .controls .secondary,
+    .controls .again {
+      flex: 1 1 190px;
+    }
+
+    .side-panel {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .side-panel h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      line-height: 1.25;
+    }
+
+    .small-section {
+      display: grid;
+      gap: 9px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .small-section:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .step-list li {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .step-list span {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: .9rem;
+      font-weight: 900;
+    }
+
+    .review-list {
+      display: grid;
+      gap: 8px;
+      max-height: 230px;
+      overflow: auto;
+    }
+
+    .review-item {
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid #efd7b0;
+      background: var(--gold-soft);
+      color: #684900;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .empty {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .pass-screen {
+      display: none;
+      position: relative;
+      overflow: hidden;
+      min-height: min(680px, calc(100vh - 230px));
+      padding: clamp(24px, 5vw, 64px);
+      align-content: center;
+      text-align: center;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255, 246, 220, .95), transparent 16rem),
+        radial-gradient(circle at 82% 18%, rgba(234, 242, 255, .95), transparent 18rem),
+        #fff;
+    }
+
+    .pass-screen.show {
+      display: grid;
+      gap: 18px;
+    }
+
+    .pass-screen::before,
+    .pass-screen::after {
+      content: "";
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(from 20deg, rgba(47, 143, 91, .16) 0 12deg, rgba(213, 155, 45, .16) 12deg 24deg, rgba(50, 105, 177, .13) 24deg 36deg);
+      opacity: .65;
+    }
+
+    .pass-screen::before {
+      left: -70px;
+      top: -70px;
+    }
+
+    .pass-screen::after {
+      right: -90px;
+      bottom: -90px;
+    }
+
+    .pass-kicker {
+      position: relative;
+      margin: 0;
+      color: var(--green-dark);
+      font-size: clamp(1.3rem, 2vw, 1.9rem);
+      font-weight: 900;
+    }
+
+    .secret {
+      position: relative;
+      margin: 0;
+      color: #174d31;
+      font-size: clamp(2.4rem, 7vw, 6.6rem);
+      line-height: 1.15;
+      letter-spacing: 0;
+      font-weight: 900;
+      text-wrap: balance;
+    }
+
+    .pass-note {
+      position: relative;
+      margin: 0 auto;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+      line-height: 1.6;
+      font-weight: 800;
+    }
+
+    .perfect-award {
+      position: relative;
+      display: none;
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: 16px 18px;
+      border-radius: 14px;
+      color: #654300;
+      background: var(--gold-soft);
+      border: 1px solid #efd7b0;
+      font-size: clamp(1.3rem, 2.4vw, 2.2rem);
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .perfect-award.show {
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 5;
+      transform: translateX(-50%) translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #1f2a37;
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 12px 26px rgba(31, 42, 55, .22);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .topbar,
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions,
+      .save-pill {
+        justify-self: start;
+      }
+
+      .practice,
+      .pass-screen {
+        min-height: auto;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100% - 18px, 1540px);
+        padding-top: 12px;
+      }
+
+      .top-actions,
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .button,
+      .primary,
+      .secondary,
+      .again {
+        width: 100%;
+      }
+
+      .stats,
+      .answer-detail {
+        grid-template-columns: 1fr;
+      }
+
+      .question {
+        font-size: clamp(1.75rem, 10vw, 3rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>漢字100点チャレンジ</h1>
+        <p class="sub-title">ノートに書いて、答えをよく見て丸つけ。まちがえても、もう一度出てくるから大丈夫。</p>
+      </div>
+      <div class="top-actions">
+        <button class="button" id="saveButton" type="button">今日はここまで</button>
+        <button class="button" id="shuffleButton" type="button">シャッフルしてやり直す</button>
+        <button class="button" id="resetButton" type="button">最初からやり直す</button>
+      </div>
+    </header>
+
+    <section class="progress-area" aria-label="進み具合">
+      <div class="progress-head">
+        <span id="progressText">100点まで 0%</span>
+        <span class="save-pill" id="saveStatus">自動保存中</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">現在の問題番号</span>
+          <strong class="stat-value" id="currentNumber">1</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">残り問題数</span>
+          <strong class="stat-value" id="remainingCount">48</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">正解した数</span>
+          <strong class="stat-value" id="clearedCount">0</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">不正解リスト</span>
+          <strong class="stat-value" id="reviewCount">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <main class="main">
+      <section class="practice" id="practiceScreen">
+        <div class="phase-line">
+          <span class="badge" id="phaseBadge">通常問題</span>
+          <span class="badge" id="streakBadge">ノートに書いてから答えを見る</span>
+        </div>
+
+        <div>
+          <p class="question-label" id="questionLabel">問題</p>
+          <p class="question" id="questionText"></p>
+          <p class="example-sentence" id="exampleText"></p>
+        </div>
+
+        <p class="note">答えを入力するところはありません。ノートに手書きしてから、正しい漢字をよく見て丸つけをしよう。間違った漢字を覚えるともったいないから、形までしっかり見よう。</p>
+
+        <div class="answer-box" id="answerBox">
+          <p class="answer-title">正解の漢字</p>
+          <p class="answer-main" id="answerText"></p>
+          <p class="check-message">よく見て丸つけをしよう。間違った漢字を覚えるともったいないから、はね・とめ・はらいも見よう。</p>
+          <div class="answer-detail">
+            <div class="detail-item">
+              <span class="detail-label">読み</span>
+              <span class="detail-value" id="readingText"></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">ヒント</span>
+              <span class="detail-value" id="hintText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="secondary" id="showAnswerButton" type="button">答えを見る</button>
+          <button class="primary" id="correctButton" type="button" disabled>正解</button>
+          <button class="again" id="againButton" type="button" disabled>不正解</button>
+        </div>
+      </section>
+
+      <section class="pass-screen" id="passScreen">
+        <p class="pass-kicker">合格です</p>
+        <h2 class="secret">頑張った　これで１００点　ばっちりだ</h2>
+        <p class="perfect-award" id="perfectAward">よくがんばったね賞　スクショしておこう</p>
+        <p class="pass-note">全部の問題をクリアしました。不正解リストも空です。</p>
+        <div class="controls">
+          <button class="primary" id="passResetButton" type="button">もう一度はじめる</button>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="small-section">
+          <h2>進め方</h2>
+          <ol class="step-list">
+            <li><span>1</span>問題を読む</li>
+            <li><span>2</span>ノートに漢字を書く</li>
+            <li><span>3</span>答えを見て自分で丸つけ</li>
+            <li><span>4</span>正解、または、不正解を選ぶ</li>
+          </ol>
+        </section>
+
+        <section class="small-section">
+          <h2>不正解リスト</h2>
+          <div class="review-list" id="reviewList"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">保存しました</div>
+
+  <script>
+    // ここを変えると問題を追加できます。
+    // id は他の問題と同じにならない番号にしてください。
+    // question は児童に見せる問題文、example は使い方の例文です。
+    // answer は正解、reading は読み、hint は短い説明です。
+    const PROBLEMS = [
+      { id: 1, question: "「よろこぶ」を漢字で書きなさい。", example: "友達の成功をよろこぶ。", answer: "喜ぶ", reading: "よろこぶ", hint: "うれしい気持ちになること。" },
+      { id: 2, question: "「ていしゃ」を漢字で書きなさい。", example: "バスが駅前でていしゃする。", answer: "停車", reading: "ていしゃ", hint: "車や電車が止まること。" },
+      { id: 3, question: "「しょうたい」を漢字で書きなさい。", example: "友達を誕生日会にしょうたいする。", answer: "招待", reading: "しょうたい", hint: "人をまねいて来てもらうこと。" },
+      { id: 4, question: "「ぎゅうにく」を漢字で書きなさい。", example: "夕食にぎゅうにくを使った料理を食べる。", answer: "牛肉", reading: "ぎゅうにく", hint: "牛の肉。" },
+      { id: 5, question: "「あばれる」を漢字で書きなさい。", example: "強い風で木の枝があばれる。", answer: "暴れる", reading: "あばれる", hint: "はげしく動いたり、さわいだりすること。" },
+      { id: 6, question: "「しょぞく」を漢字で書きなさい。", example: "合唱クラブにしょぞくしている。", answer: "所属", reading: "しょぞく", hint: "ある団体や組に入っていること。" },
+      { id: 7, question: "「こうせき」を漢字で書きなさい。", example: "山からこうせきが見つかった。", answer: "鉱石", reading: "こうせき", hint: "金属などをふくむ石。" },
+      { id: 8, question: "「にる」を漢字で書きなさい。", example: "兄と顔がよくにる。", answer: "似る", reading: "にる", hint: "形やようすが同じように見えること。" },
+      { id: 9, question: "「こやし」を漢字で書きなさい。", example: "畑にこやしをまく。", answer: "肥やし", reading: "こやし", hint: "土をよくするために使うもの。" },
+      { id: 10, question: "「てきせつ」を漢字で書きなさい。", example: "てきせつな言葉を選ぶ。", answer: "適切", reading: "てきせつ", hint: "その場にちょうどよく合っていること。" },
+      { id: 11, question: "「こうかい」を漢字で書きなさい。", example: "船で長いこうかいに出る。", answer: "航海", reading: "こうかい", hint: "船で海を進むこと。" },
+      { id: 12, question: "「だんせい」を漢字で書きなさい。", example: "だんせいの先生に質問する。", answer: "男性", reading: "だんせい", hint: "男の人。" },
+      { id: 13, question: "「ちしき」を漢字で書きなさい。", example: "本を読んでちしきを増やす。", answer: "知識", reading: "ちしき", hint: "知っていることや学んだこと。" },
+      { id: 14, question: "「しつもん」を漢字で書きなさい。", example: "分からないところをしつもんする。", answer: "質問", reading: "しつもん", hint: "分からないことをたずねること。" },
+      { id: 15, question: "「ひょうげん」を漢字で書きなさい。", example: "気持ちを言葉でひょうげんする。", answer: "表現", reading: "ひょうげん", hint: "考えや気持ちを表すこと。" },
+      { id: 16, question: "「こうしゃ」を漢字で書きなさい。", example: "新しいこうしゃで学ぶ。", answer: "校舎", reading: "こうしゃ", hint: "学校の建物。" },
+      { id: 17, question: "「どう」を漢字で書きなさい。", example: "十円玉にはどうが使われている。", answer: "銅", reading: "どう", hint: "金属の一つ。十円玉にも使われます。" },
+      { id: 18, question: "「りゅうがくせい」を漢字で書きなさい。", example: "外国からりゅうがくせいが来た。", answer: "留学生", reading: "りゅうがくせい", hint: "外国などで学ぶ学生。" },
+      { id: 19, question: "「こうせい」を漢字で書きなさい。", example: "文章のこうせいを考える。", answer: "構成", reading: "こうせい", hint: "全体を組み立てること。" },
+      { id: 20, question: "「ひじょうぐち」を漢字で書きなさい。", example: "ひじょうぐちの場所を確認する。", answer: "非常口", reading: "ひじょうぐち", hint: "災害などのときに使う出口。" },
+      { id: 21, question: "「げんいん」を漢字で書きなさい。", example: "失敗のげんいんを考える。", answer: "原因", reading: "げんいん", hint: "ものごとが起こるもと。" },
+      { id: 22, question: "「そふぼ」を漢字で書きなさい。", example: "週末にそふぼの家へ行く。", answer: "祖父母", reading: "そふぼ", hint: "おじいさんとおばあさん。" },
+      { id: 23, question: "「そうごうてき」を漢字で書きなさい。", example: "そうごうてきに判断する。", answer: "総合的", reading: "そうごうてき", hint: "いろいろなことをまとめて考えるようす。" },
+      { id: 24, question: "「しゃざい」を漢字で書きなさい。", example: "迷惑をかけたことをしゃざいする。", answer: "謝罪", reading: "しゃざい", hint: "あやまること。" },
+      { id: 25, question: "「こうせき」を漢字で書きなさい。", example: "研究のこうせきが認められる。", answer: "功績", reading: "こうせき", hint: "よい結果を出した手柄。" },
+      { id: 26, question: "「ぼうえき」を漢字で書きなさい。", example: "日本は多くの国とぼうえきをしている。", answer: "貿易", reading: "ぼうえき", hint: "国と国で品物を売り買いすること。" },
+      { id: 27, question: "「かこ」を漢字で書きなさい。", example: "かこの出来事を調べる。", answer: "過去", reading: "かこ", hint: "今より前のこと。" },
+      { id: 28, question: "「ひょうが」を漢字で書きなさい。", example: "大きなひょうががゆっくり動く。", answer: "氷河", reading: "ひょうが", hint: "長い時間をかけて動く大きな氷。" },
+      { id: 29, question: "「ぜったい」を漢字で書きなさい。", example: "ぜったいにあきらめない。", answer: "絶対", reading: "ぜったい", hint: "かならず、という強い言い方。" },
+      { id: 30, question: "「こくさいかいぎ」を漢字で書きなさい。", example: "こくさいかいぎで話し合う。", answer: "国際会議", reading: "こくさいかいぎ", hint: "国と国が話し合う会議。" },
+      { id: 31, question: "「おおぜい」を漢字で書きなさい。", example: "運動会におおぜいの人が集まる。", answer: "大勢", reading: "おおぜい", hint: "たくさんの人。" },
+      { id: 32, question: "「ぶし」を漢字で書きなさい。", example: "昔のぶしについて学ぶ。", answer: "武士", reading: "ぶし", hint: "昔、刀を持って働いた人。" },
+      { id: 33, question: "「けいけん」を漢字で書きなさい。", example: "失敗も大切なけいけんになる。", answer: "経験", reading: "けいけん", hint: "実際にやって知ったこと。" },
+      { id: 34, question: "「りかい」を漢字で書きなさい。", example: "友達の考えをりかいする。", answer: "理解", reading: "りかい", hint: "意味や内容が分かること。" },
+      { id: 35, question: "「ぼうふうりん」を漢字で書きなさい。", example: "ぼうふうりんが家を風から守る。", answer: "防風林", reading: "ぼうふうりん", hint: "風を防ぐための林。" },
+      { id: 36, question: "「ぼうねんかい」を漢字で書きなさい。", example: "年末にぼうねんかいを開く。", answer: "忘年会", reading: "ぼうねんかい", hint: "年の終わりに開く会。" },
+      { id: 37, question: "「もくぞうかおく」を漢字で書きなさい。", example: "古いもくぞうかおくを見学する。", answer: "木造家屋", reading: "もくぞうかおく", hint: "木で作られた家。" },
+      { id: 38, question: "「じゅんじょ」を漢字で書きなさい。", example: "じゅんじょを守って並ぶ。", answer: "順序", reading: "じゅんじょ", hint: "ものごとのならび方。" },
+      { id: 39, question: "「とけい」を漢字で書きなさい。", example: "とけいを見て時刻を知る。", answer: "時計", reading: "とけい", hint: "時こくを知る道具。" },
+      { id: 40, question: "「おうじる」を漢字で書きなさい。", example: "相手の願いにおうじる。", answer: "応じる", reading: "おうじる", hint: "相手の求めにこたえること。" },
+      { id: 41, question: "「ただちに」を漢字で書きなさい。", example: "知らせを聞いてただちに動く。", answer: "直ちに", reading: "ただちに", hint: "すぐに、という意味。" },
+      { id: 42, question: "「たしかめる」を漢字で書きなさい。", example: "答えが合っているかたしかめる。", answer: "確かめる", reading: "たしかめる", hint: "本当にそうか調べること。" },
+      { id: 43, question: "「やぶれる」を漢字で書きなさい。", example: "紙がやぶれる。", answer: "破れる", reading: "やぶれる", hint: "紙や布などがこわれて切れること。" },
+      { id: 44, question: "「むじょう」を漢字で書きなさい。", example: "むじょうな言葉に心が痛む。", answer: "無情", reading: "むじょう", hint: "思いやりがないようす。" },
+      { id: 45, question: "「しんきょう」を漢字で書きなさい。", example: "試合前のしんきょうを話す。", answer: "心境", reading: "しんきょう", hint: "そのときの心のようす。" },
+      { id: 46, question: "「ようき」を漢字で書きなさい。", example: "水をようきに入れる。", answer: "容器", reading: "ようき", hint: "ものを入れるうつわ。" },
+      { id: 47, question: "「せいしこうじょう」を漢字で書きなさい。", example: "昔のせいしこうじょうについて調べる。", answer: "製糸工場", reading: "せいしこうじょう", hint: "糸を作る工場。" },
+      { id: 48, question: "「きょかしょう」を漢字で書きなさい。", example: "入場にはきょかしょうが必要です。", answer: "許可証", reading: "きょかしょう", hint: "許可を受けたことを示す書類。" }
+    ];
+
+    const STORAGE_KEY = "kanji-100-challenge-state-v1";
+    const problemById = new Map(PROBLEMS.map(problem => [problem.id, problem]));
+
+    const els = {
+      saveButton: document.getElementById("saveButton"),
+      shuffleButton: document.getElementById("shuffleButton"),
+      resetButton: document.getElementById("resetButton"),
+      passResetButton: document.getElementById("passResetButton"),
+      saveStatus: document.getElementById("saveStatus"),
+      progressText: document.getElementById("progressText"),
+      progressBar: document.getElementById("progressBar"),
+      currentNumber: document.getElementById("currentNumber"),
+      remainingCount: document.getElementById("remainingCount"),
+      clearedCount: document.getElementById("clearedCount"),
+      reviewCount: document.getElementById("reviewCount"),
+      practiceScreen: document.getElementById("practiceScreen"),
+      passScreen: document.getElementById("passScreen"),
+      phaseBadge: document.getElementById("phaseBadge"),
+      streakBadge: document.getElementById("streakBadge"),
+      questionLabel: document.getElementById("questionLabel"),
+      questionText: document.getElementById("questionText"),
+      exampleText: document.getElementById("exampleText"),
+      answerBox: document.getElementById("answerBox"),
+      answerText: document.getElementById("answerText"),
+      readingText: document.getElementById("readingText"),
+      hintText: document.getElementById("hintText"),
+      showAnswerButton: document.getElementById("showAnswerButton"),
+      correctButton: document.getElementById("correctButton"),
+      againButton: document.getElementById("againButton"),
+      reviewList: document.getElementById("reviewList"),
+      perfectAward: document.getElementById("perfectAward"),
+      toast: document.getElementById("toast")
+    };
+
+    let state = loadState();
+
+    function createState(shuffle) {
+      const order = PROBLEMS.map(problem => problem.id);
+      if (shuffle) shuffleArray(order);
+      return {
+        order,
+        normalIndex: 0,
+        reviewQueue: [],
+        streaks: {},
+        clearedIds: [],
+        mistakeCount: 0,
+        answerVisible: false,
+        completed: false,
+        updatedAt: Date.now()
+      };
+    }
+
+    function shuffleArray(items) {
+      for (let i = items.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || !Array.isArray(saved.order)) return createState(false);
+        const ids = new Set(PROBLEMS.map(problem => problem.id));
+        const savedIds = new Set(saved.order);
+        const hasAllProblems = ids.size === savedIds.size && [...ids].every(id => savedIds.has(id));
+        if (!hasAllProblems) return createState(false);
+        return {
+          ...createState(false),
+          ...saved,
+          reviewQueue: (saved.reviewQueue || []).filter(id => ids.has(id)),
+          clearedIds: (saved.clearedIds || []).filter(id => ids.has(id)),
+          mistakeCount: typeof saved.mistakeCount === "number"
+            ? saved.mistakeCount
+            : ((saved.reviewQueue || []).length ? 1 : 0)
+        };
+      } catch {
+        return createState(false);
+      }
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      els.saveStatus.textContent = "保存済み";
+    }
+
+    function currentInfo() {
+      if (state.normalIndex < state.order.length) {
+        const id = state.order[state.normalIndex];
+        return {
+          id,
+          problem: problemById.get(id),
+          phase: "normal",
+          displayNumber: state.normalIndex + 1,
+          displayTotal: state.order.length
+        };
+      }
+      if (state.reviewQueue.length > 0) {
+        const id = state.reviewQueue[0];
+        return {
+          id,
+          problem: problemById.get(id),
+          phase: "review",
+          displayNumber: 1,
+          displayTotal: state.reviewQueue.length
+        };
+      }
+      return null;
+    }
+
+    function completeIfReady() {
+      if (state.normalIndex >= state.order.length && state.reviewQueue.length === 0) {
+        state.completed = true;
+      }
+    }
+
+    function render() {
+      completeIfReady();
+      const cleared = new Set(state.clearedIds);
+      const percent = Math.round((cleared.size / PROBLEMS.length) * 100);
+      const normalRemaining = Math.max(state.order.length - state.normalIndex, 0);
+      const remaining = normalRemaining + state.reviewQueue.length;
+
+      els.progressBar.style.width = `${percent}%`;
+      els.progressText.textContent = `100点まで ${percent}%`;
+      els.remainingCount.textContent = remaining;
+      els.clearedCount.textContent = cleared.size;
+      els.reviewCount.textContent = state.reviewQueue.length;
+      renderReviewList();
+
+      if (state.completed) {
+        els.practiceScreen.style.display = "none";
+        els.passScreen.classList.add("show");
+        els.perfectAward.classList.toggle("show", state.mistakeCount === 0);
+        els.currentNumber.textContent = "合格";
+        saveState();
+        return;
+      }
+
+      els.practiceScreen.style.display = "grid";
+      els.passScreen.classList.remove("show");
+      els.perfectAward.classList.remove("show");
+
+      const info = currentInfo();
+      if (!info || !info.problem) return;
+
+      const streak = state.streaks[info.id] || 0;
+      els.currentNumber.textContent = info.phase === "normal"
+        ? `${info.displayNumber}/${info.displayTotal}`
+        : `復習${info.displayNumber}/${info.displayTotal}`;
+      els.phaseBadge.textContent = info.phase === "normal" ? "通常問題" : "不正解問題";
+      els.phaseBadge.classList.toggle("review", info.phase === "review");
+      els.streakBadge.textContent = info.phase === "review"
+        ? `あと ${Math.max(2 - streak, 1)} 回正解したら完全クリア`
+        : "ノートに書いてから答えを見る";
+      els.streakBadge.classList.toggle("review", info.phase === "review");
+      els.questionLabel.textContent = info.phase === "normal"
+        ? `問題 ${info.displayNumber}`
+        : "不正解リストから出題";
+      els.questionText.textContent = info.problem.question;
+      els.exampleText.textContent = `例文：${info.problem.example}`;
+      els.answerText.textContent = info.problem.answer;
+      els.readingText.textContent = info.problem.reading;
+      els.hintText.textContent = info.problem.hint;
+
+      els.answerBox.classList.toggle("show", state.answerVisible);
+      els.showAnswerButton.disabled = state.answerVisible;
+      els.correctButton.disabled = !state.answerVisible;
+      els.againButton.disabled = !state.answerVisible;
+      saveState();
+    }
+
+    function renderReviewList() {
+      els.reviewList.textContent = "";
+      if (!state.reviewQueue.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "今は空です。不正解でも、あとで出てくるから大丈夫。";
+        els.reviewList.append(empty);
+        return;
+      }
+      state.reviewQueue.forEach(id => {
+        const problem = problemById.get(id);
+        if (!problem) return;
+        const item = document.createElement("div");
+        item.className = "review-item";
+        const streak = state.streaks[id] || 0;
+        item.textContent = `${problem.reading}：あと${Math.max(2 - streak, 1)}回`;
+        els.reviewList.append(item);
+      });
+    }
+
+    function showAnswer() {
+      state.answerVisible = true;
+      render();
+    }
+
+    function markCorrect() {
+      const info = currentInfo();
+      if (!info) return;
+
+      if (info.phase === "normal") {
+        state.streaks[info.id] = 2;
+        addCleared(info.id);
+        state.normalIndex += 1;
+      } else {
+        state.streaks[info.id] = (state.streaks[info.id] || 0) + 1;
+        state.reviewQueue.shift();
+        if (state.streaks[info.id] >= 2) {
+          addCleared(info.id);
+        } else {
+          state.reviewQueue.push(info.id);
+        }
+      }
+
+      state.answerVisible = false;
+      render();
+    }
+
+    function markAgain() {
+      const info = currentInfo();
+      if (!info) return;
+
+      state.streaks[info.id] = 0;
+      state.mistakeCount += 1;
+      if (info.phase === "normal") {
+        state.normalIndex += 1;
+        addReview(info.id);
+      } else {
+        state.reviewQueue.shift();
+        state.reviewQueue.push(info.id);
+      }
+
+      state.answerVisible = false;
+      showToast("不正解リストに入れました");
+      render();
+    }
+
+    function addCleared(id) {
+      if (!state.clearedIds.includes(id)) state.clearedIds.push(id);
+      state.reviewQueue = state.reviewQueue.filter(reviewId => reviewId !== id);
+    }
+
+    function addReview(id) {
+      state.clearedIds = state.clearedIds.filter(clearedId => clearedId !== id);
+      if (!state.reviewQueue.includes(id)) state.reviewQueue.push(id);
+    }
+
+    function reset(shuffle) {
+      const ok = confirm(shuffle ? "順番をシャッフルして、最初から始めますか？" : "最初からやり直しますか？");
+      if (!ok) return;
+      state = createState(shuffle);
+      saveState();
+      showToast(shuffle ? "シャッフルしました" : "最初から始めます");
+      render();
+    }
+
+    function saveForToday() {
+      saveState();
+      showToast("続きから再開できます");
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 1500);
+    }
+
+    els.showAnswerButton.addEventListener("click", showAnswer);
+    els.correctButton.addEventListener("click", markCorrect);
+    els.againButton.addEventListener("click", markAgain);
+    els.saveButton.addEventListener("click", saveForToday);
+    els.shuffleButton.addEventListener("click", () => reset(true));
+    els.resetButton.addEventListener("click", () => reset(false));
+    els.passResetButton.addEventListener("click", () => reset(false));
+
+    render();
+  </script>
+</body>
+</html>
